@@ -1,0 +1,69 @@
+#include <Arduino.h>
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+/*-----------------------------------------------*/
+void lcdSetup()
+{
+  lcd.begin();
+  lcd.display();        //เปิดหน้าจอ
+  lcd.backlight();      //เปิดไฟ backlight
+  lcd.clear();          //ล้างหน้าจอ
+  displayLcd(5,"Level4",3,"FWV 1.0.0");
+}
+/*-----------------------------------------------*/
+void displayLcd(uint8_t Row1,String Text1,uint8_t Row2,String Text2)
+{
+  lcd.clear();
+  lcd.setCursor(Row1,0); 
+  lcd.print(Text1); 
+  lcd.setCursor(Row2,1); 
+  lcd.print(Text2); 
+}
+/*-----------------------------------------------*/
+void displayOff() 
+{
+  lcd.clear();
+}
+/*-----------------------------------------------*/
+
+void Dht() {
+  float Humid = dht.readHumidity();
+  float Temp = dht.readTemperature();
+  String TempText = "Temp: " + String(Temp, 1) + " C";
+  String HumidityText = "Humidity: " + String(Humid, 1) + " %";
+  DisplayLcd(0, TempText, 0, HumidityText);  // Display
+  //Serial.println(TempText);
+  //Serial.println(HumidityText);
+}
+
+void Ldr() {
+  uint16_t LdrInput = 0;
+  int LdrMapped = 0;
+  LdrInput = analogRead(LDR_PIN);
+  LdrMapped = map(LdrInput, 0, 4095, 100, 0);
+  String LdrText = "Light : " + String(LdrMapped) + " %";
+  DisplayLcd(0, LdrText, 0, "");  // Display
+  //Serial.println(LdrText);
+  if (LdrMapped == 0) 
+  {
+    BuzzerBlink();
+
+  }
+
+}
+
+void BuzzerOn() {
+  digitalWrite(BUZZER_PIN, 1);
+
+}
+/*-----------------------------------------------*/
+void BuzzerOff() {
+  digitalWrite(BUZZER_PIN, 0);
+}
+/*-----------------------------------------------*/
+void BuzzerBlink() {
+  BuzzerOn();
+  delay(DELAY_BLINK);
+  BuzzerOff();
+  delay(DELAY_BLINK);
+}
